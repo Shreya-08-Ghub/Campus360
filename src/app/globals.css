@@ -1,0 +1,171 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Campus 360 - High-Contrast Navy Blue (#14213D) & Orange (#FCA311) Design System */
+
+:root,
+[data-theme="light"] {
+  /* Core Brand */
+  --brand-navy: #14213D;
+  --brand-orange: #FCA311;
+  --brand-white: #FFFFFF;
+  --brand-grey: #E5E5E5;
+  --brand-black: #000000;
+
+  /* Surfaces */
+  --bg-main: #F7F8FA;
+  --bg-secondary: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --bg-chrome: #FFFFFF; /* Navbar & Sidebar */
+  --bg-hover: #F1F3F5;
+  --bg-selected: #FFF3DC;
+  --bg-modal: #FFFFFF;
+
+  /* Text Hierarchy */
+  --text-primary: #14213D;
+  --text-secondary: #49566B;
+  --text-muted: #7B8493;
+  --text-disabled: #AAB1BB;
+
+  /* Accents & Borders */
+  --accent: #FCA311;
+  --accent-hover: #E89400;
+  --border: #E5E5E5;
+  --border-strong: #CBD1D9;
+  --focus-ring: #FCA311;
+
+  /* Button Tokens (Light: Primary = Navy/White, Secondary/CTA = Orange/Navy, Outline = Navy) */
+  --btn-primary-bg: #14213D;
+  --btn-primary-text: #FFFFFF;
+  --btn-primary-hover: #203454;
+
+  --btn-secondary-bg: #FCA311;
+  --btn-secondary-text: #14213D;
+  --btn-secondary-hover: #E89400;
+
+  --btn-outline-border: #14213D;
+  --btn-outline-text: #14213D;
+  --btn-outline-hover-bg: #F1F3F5;
+
+  /* Semantic Notifications */
+  --status-success: #198754;
+  --status-success-bg: rgba(25, 135, 84, 0.12);
+  --status-error: #DC3545;
+  --status-error-bg: rgba(220, 53, 69, 0.12);
+  --status-warning: #FCA311;
+  --status-warning-bg: #FFF3DC;
+  --status-info: #0D6EFD;
+  --status-info-bg: rgba(13, 110, 253, 0.12);
+
+  /* Elevation */
+  --shadow-card: 0 1px 3px rgba(20, 33, 61, 0.06), 0 1px 2px rgba(20, 33, 61, 0.04);
+  --shadow-elevated: 0 10px 25px -5px rgba(20, 33, 61, 0.12);
+
+  /* Compatibility Aliases for Smooth Migration */
+  --bg-canvas: var(--bg-main);
+  --bg-surface: var(--bg-card);
+  --bg-surface-alt: var(--bg-secondary);
+  --border-subtle: var(--border);
+  --accent-primary: var(--accent);
+}
+
+[data-theme="dark"] {
+  /* Core Brand */
+  --brand-navy: #14213D;
+  --brand-orange: #FCA311;
+  --brand-white: #FFFFFF;
+  --brand-grey: #E5E5E5;
+  --brand-black: #000000;
+
+  /* Surfaces (Deep Navy Hierarchy — Never Pure Black) */
+  --bg-main: #0B1220;
+  --bg-secondary: #101A2D;
+  --bg-card: #14213D;
+  --bg-elevated: #1B2D4D;
+  --bg-chrome: #101A2D; /* Navbar & Sidebar */
+  --bg-hover: #1B2D4D;
+  --bg-selected: #293A56;
+  --bg-modal: #172740;
+
+  /* Text Hierarchy */
+  --text-primary: #FFFFFF;
+  --text-secondary: #D5DCE7;
+  --text-muted: #A7B2C3;
+  --text-disabled: #68778D;
+
+  /* Accents & Borders */
+  --accent: #FCA311;
+  --accent-hover: #FFB02E;
+  --border: #293A56;
+  --border-strong: #3A4B65;
+  --focus-ring: #FCA311;
+
+  /* Button Tokens (Dark: Primary = Orange/Navy, Secondary = Navy-Grey/White, Outline = Orange) */
+  --btn-primary-bg: #FCA311;
+  --btn-primary-text: #14213D;
+  --btn-primary-hover: #FFB02E;
+
+  --btn-secondary-bg: #293A56;
+  --btn-secondary-text: #FFFFFF;
+  --btn-secondary-hover: #354968;
+
+  --btn-outline-border: #FCA311;
+  --btn-outline-text: #FCA311;
+  --btn-outline-hover-bg: #1B2D4D;
+
+  /* Semantic Notifications */
+  --status-success: #35C98A;
+  --status-success-bg: rgba(53, 201, 138, 0.15);
+  --status-error: #FF6B78;
+  --status-error-bg: rgba(255, 107, 120, 0.15);
+  --status-warning: #FFB02E;
+  --status-warning-bg: rgba(255, 176, 46, 0.15);
+  --status-info: #6EA8FE;
+  --status-info-bg: rgba(110, 168, 254, 0.15);
+
+  /* Elevation */
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.25);
+  --shadow-elevated: 0 12px 28px -4px rgba(0, 0, 0, 0.45);
+
+  /* Compatibility Aliases for Smooth Migration */
+  --bg-canvas: var(--bg-main);
+  --bg-surface: var(--bg-card);
+  --bg-surface-alt: var(--bg-secondary);
+  --border-subtle: var(--border);
+  --accent-primary: var(--accent);
+}
+
+html, body {
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+/* Custom Scrollbars in Navy & Orange Theme */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-main);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+/* Selection Color */
+::selection {
+  background-color: #FCA311;
+  color: #14213D;
+}

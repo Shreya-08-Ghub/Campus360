@@ -1,0 +1,35 @@
+{
+  "name": "campus-360",
+  "version": "1.0.0",
+  "description": "Campus 360 - The all-in-one smart campus ecosystem",
+  "main": "index.js",
+  "scripts": {
+    "dev": "next dev",
+    "dev:fresh": "npx prisma generate && next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.4.1",
+    "autoprefixer": "^10.4.19",
+    "framer-motion": "^14.14.0",
+    "lucide-react": "^1.81.0",
+    "next": "^15.1.7",
+    "postcss": "^8.4.38",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss": "^3.4.17"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "prisma": "^6.4.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

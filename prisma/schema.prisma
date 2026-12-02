@@ -1,0 +1,280 @@
+// Campus 360 - Database Schema
+// Architected for comprehensive campus management, collaboration, and student life
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// 1. Users & Auth Module
+// ==========================================
+
+enum Role {
+  STUDENT
+  FACULTY
+  HOD
+  MAINTENANCE
+}
+
+model User {
+  id             String   @id @default(cuid())
+  name           String
+  collegeEmail   String   @unique
+  role           Role     @default(STUDENT)
+  department     String?
+  year           Int?
+  bio            String?
+  skills                 String?
+  lookingForTeam         Boolean             @default(false)
+  isAvailableMentor      Boolean             @default(false)
+  mentorTopics           String?
+  createdAt              DateTime            @default(now())
+  updatedAt              DateTime            @updatedAt
+
+  // Module Relations
+  lostAndFoundItems          LostAndFound[]      @relation("AuthoredLostAndFound")
+  claimedLostAndFound        LostAndFound[]      @relation("ClaimedLostAndFound")
+  reportedTickets            MaintenanceTicket[] @relation("ReportedTickets")
+  approvedTickets            MaintenanceTicket[] @relation("ApprovedTickets")
+  sentFriendRequests         FriendRequest[]     @relation("SentRequests")
+  receivedFriendRequests     FriendRequest[]     @relation("ReceivedRequests")
+  sentMentorshipRequests     MentorshipRequest[] @relation("SentMentorshipRequests")
+  receivedMentorshipRequests MentorshipRequest[] @relation("ReceivedMentorshipRequests")
+  posts                      Post[]
+  postComments           PostComment[]
+  postUpvotes            PostUpvote[]
+  studyResources         StudyResource[]
+  marketplaceItems       MarketplaceItem[]
+}
+
+// ==========================================
+// 2. Lost & Found Module
+// ==========================================
+
+enum LostAndFoundType {
+  LOST
+  FOUND
+}
+
+enum LostAndFoundStatus {
+  OPEN
+  CLAIMED
+}
+
+model LostAndFound {
+  id               String             @id @default(cuid())
+  type             LostAndFoundType
+  title            String
+  description      String
+  category         String
+  location         String
+  imageUrl         String?
+  securityQuestion String?
+  securityAnswer   String?
+  status           LostAndFoundStatus @default(OPEN)
+  authorId         String
+  author           User               @relation("AuthoredLostAndFound", fields: [authorId], references: [id], onDelete: Cascade)
+  claimedById      String?
+  claimedBy        User?              @relation("ClaimedLostAndFound", fields: [claimedById], references: [id], onDelete: SetNull)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+}
+
+// ==========================================
+// 3. Maintenance Ticket Module
+// ==========================================
+
+enum TicketUrgency {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum TicketStatus {
+  PENDING_HOD
+  APPROVED
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+}
+
+model MaintenanceTicket {
+  id             String        @id @default(cuid())
+  title          String
+  description    String
+  building       String
+  floor          String
+  roomOrLab      String
+  wingSide       String?
+  equipmentType  String
+  urgency        TicketUrgency @default(MEDIUM)
+  beforeImageUrl String?
+  afterImageUrl  String?
+  status         TicketStatus  @default(PENDING_HOD)
+  reporterId     String
+  reporter       User          @relation("ReportedTickets", fields: [reporterId], references: [id], onDelete: Cascade)
+  approvedById   String?
+  approvedBy     User?         @relation("ApprovedTickets", fields: [approvedById], references: [id], onDelete: SetNull)
+  hodRemarks     String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+// ==========================================
+// 4. Connection & Post (Academic Social Network)
+// ==========================================
+
+enum FriendRequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+model FriendRequest {
+  id         String              @id @default(cuid())
+  senderId   String
+  sender     User                @relation("SentRequests", fields: [senderId], references: [id], onDelete: Cascade)
+  receiverId String
+  receiver   User                @relation("ReceivedRequests", fields: [receiverId], references: [id], onDelete: Cascade)
+  status     FriendRequestStatus @default(PENDING)
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+
+  @@unique([senderId, receiverId])
+}
+
+enum PostTag {
+  NOTES
+  PROJECT
+  ACHIEVEMENT
+  IDEA
+  DOUBT
+}
+
+model Post {
+  id        String        @id @default(cuid())
+  authorId  String
+  author    User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  title     String        @default("")
+  content   String
+  tag       PostTag
+  imageUrl  String?
+  upvotes   Int           @default(0)
+  comments  PostComment[]
+  upvotedBy PostUpvote[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+model PostComment {
+  id        String   @id @default(cuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PostUpvote {
+  id        String   @id @default(cuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([postId, userId])
+}
+
+// ==========================================
+// 4b. Mentorship & Teammates Module
+// ==========================================
+
+enum MentorshipRequestType {
+  MENTORSHIP
+  TEAMMATE
+}
+
+enum MentorshipRequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+model MentorshipRequest {
+  id            String                  @id @default(cuid())
+  type          MentorshipRequestType
+  senderId      String
+  sender        User                    @relation("SentMentorshipRequests", fields: [senderId], references: [id], onDelete: Cascade)
+  receiverId    String
+  receiver      User                    @relation("ReceivedMentorshipRequests", fields: [receiverId], references: [id], onDelete: Cascade)
+  projectOrGoal String
+  message       String
+  status        MentorshipRequestStatus @default(PENDING)
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime                @updatedAt
+}
+
+// ==========================================
+// 5. Study Resource Module
+// ==========================================
+
+enum ResourceType {
+  PYQ
+  NOTES
+  LAB_MANUAL
+  CHEATSHEET
+}
+
+model StudyResource {
+  id           String       @id @default(cuid())
+  title        String
+  subject      String
+  branch       String
+  semester     Int
+  resourceType ResourceType
+  fileUrl      String
+  authorId     String
+  author       User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  downloads    Int          @default(0)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+// ==========================================
+// 6. Marketplace Item (Buy, Sell & Rent)
+// ==========================================
+
+enum ListingType {
+  SELL
+  RENT
+}
+
+enum ItemStatus {
+  AVAILABLE
+  SOLD_OR_RENTED
+}
+
+model MarketplaceItem {
+  id           String      @id @default(cuid())
+  title        String
+  description  String
+  price        Float
+  listingType  ListingType @default(SELL)
+  rentDuration String?
+  category     String
+  condition    String
+  imageUrl     String?
+  status       ItemStatus  @default(AVAILABLE)
+  sellerId     String
+  seller       User        @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
